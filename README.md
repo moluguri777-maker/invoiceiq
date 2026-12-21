@@ -11,11 +11,11 @@ A city council processes hundreds of supplier invoices every week. Manually ente
 
 I built **InvoiceIQ**, a web application that uses AI to extract structured information from invoice documents and combines it with deterministic validation rules and duplicate detection.
 
-The goal is not to let AI approve payments automatically. It is to help accounts staff identify what looks correct, what needs attention and what should be reviewed by a human before approval.
+The goal is not to let AI approve payments automatically. Instead, it helps accounts staff identify what looks correct, what needs attention and what should be reviewed by a human before approval.
 
 ## Questions I asked (and the answers), and questions I'd still ask
 
-The following are questions I would clarify with the council before introducing this system into its actual payment workflow.
+The following are questions I would clarify with the council before introducing this system into its actual payment workflow. Since these questions have not yet been answered by the council, the prototype uses the assumptions listed below.
 
 | Question for the council | Assumption made for this prototype |
 |---|---|
@@ -27,7 +27,8 @@ The following are questions I would clarify with the council before introducing 
 | How long must invoice documents be retained? | Retention and deletion policies need to be defined by the council. |
 | Which accounting or payment system must be integrated? | This prototype operates independently and does not initiate payments. |
 
-Additional questions:
+**Additional questions I'd ask:**
+
 - Are there specific tax rules or invoice formats mandated by the council?
 - Should duplicate detection consider invoices from different branches of the same supplier?
 - What audit and document-retention requirements apply?
@@ -36,7 +37,7 @@ Additional questions:
 ## Assumptions I made
 
 1. AI extraction is an initial interpretation, not a source of unquestionable truth.
-2. Financial calculations and validation should use deterministic backend logic rather than relying on an AI-generated judgement.
+2. Financial calculations and validation use deterministic backend logic rather than relying on an AI-generated judgement.
 3. Missing or uncertain information should be surfaced for human review instead of silently filled with guessed values.
 4. Duplicate detection should use multiple signals to reduce the possibility of repeated payments.
 5. Approval and rejection decisions should be recorded in an audit trail.
@@ -80,7 +81,8 @@ Additional questions:
 ### Run locally
 
 **Prerequisites**
-- Node.js 22 or compatible supported version
+
+- Node.js 22
 - MySQL Server
 - Google Gemini API key
 - Git
@@ -120,7 +122,7 @@ SESSION_SECRET=your_long_random_session_secret
 UPLOAD_MAX_MB=10
 DB_SSL=false
 
-# Optional: Set this to a persistent storage directory in production.
+# Optional: Persistent invoice storage directory for production
 # UPLOADS_DIR=
 ```
 
@@ -150,7 +152,7 @@ Follow the prompts to create the administrator account.
 npm run dev
 ```
 
-Open:
+Open the application:
 
 http://localhost:3000
 
@@ -188,25 +190,26 @@ I used synthetic invoices to check normal, incomplete, inconsistent, duplicate a
 The backend test suite covers normalization, numeric and date parsing, financial validation, duplicate detection, file-path security and upload file-signature verification.
 
 **Latest local test results:**
+
 - Total tests: 18
 - Passed: 18
 - Failed: 0
 
 The production frontend build also completed successfully.
 
-These results reflect local tests and the synthetic verification documents. They should not be interpreted as proof of production readiness or testing against the council's live accounting systems.
+These results reflect local tests and synthetic verification documents. They should not be interpreted as proof of production readiness or testing against the council's live accounting systems.
 
 ## How I used AI tools
 
 AI tools were used as development assistants, not as substitutes for understanding or verification.
 
-- **Google AI Studio / Gemini:** Helped with application development and powers invoice information extraction.
+- **Google AI Studio / Gemini:** Used during application development. Gemini also powers invoice information extraction.
 - **ChatGPT:** Used for discussing architecture, debugging, reviewing implementation decisions, developing validation scenarios, preparing tests and improving documentation.
-- **Human verification:** I ran the application locally, checked the extracted results against the synthetic invoice documents, tested the validation and duplicate scenarios, and ran the automated test suite.
+- **Human verification:** I ran the application locally, checked extracted results against the synthetic invoice documents, tested validation and duplicate scenarios, and ran the automated test suite.
 
 The submitted source code and reported test results are my responsibility.
 
-**AI conversation transcript:** [Attach ChatGPT shared conversation link or transcript file here]
+**AI conversation transcript:** [View ChatGPT Development Transcript](https://drive.google.com/file/d/1RyyaptlAvaygGLSN0yH1wvmQlIr9BkVd/view?usp=sharing)
 
 ## What I'd do next with more time
 
@@ -219,7 +222,6 @@ The submitted source code and reported test results are my responsibility.
 
 ## Demo
 
-**Demo video:** [Add your 3–5 minute screen recording link here]
+**Demo video:** [Watch InvoiceIQ Demo](https://drive.google.com/file/d/1Lb6omb5kAKsxokYJ9qIG6umSC-f8Rbqf/view?usp=sharing)
 
 **Live deployment:** Not deployed. The application can be run locally using the instructions above.
-
