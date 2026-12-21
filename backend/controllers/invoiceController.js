@@ -136,10 +136,17 @@ function parsePositiveInt(val, fallback) {
   return Number.isInteger(num) && num > 0 ? num : fallback;
 }
 
-function cleanActor(raw) {
-  if (typeof raw !== 'string') return 'Accounts Clerk';
-  const trimmed = raw.trim().slice(0, 120);
-  return trimmed || 'Accounts Clerk';
+function getAuthenticatedActor(req) {
+  const username = req.session?.user?.username;
+
+  if (typeof username !== 'string' || !username.trim()) {
+    const error = new Error('Authenticated user identity is missing.');
+    error.status = 401;
+    error.code = 'AUTH_REQUIRED';
+    throw error;
+  }
+
+  return username.trim().slice(0, 120);
 }
 
 function deriveWorkflowStatus({ currentStatus, validationStatus, duplicateStatus, hasUncertain }) {
@@ -556,7 +563,7 @@ export async function uploadAndProcessInvoice(req, res, next) {
 
     const pool = getPool();
     const fileSha256 = await computeFileSha256(file.path);
-    const actor = cleanActor(req.body?.actor);
+    const actor = getAuthenticatedActor(req);
     const safeOriginalName = String(file.originalname || 'invoice')
       .replace(/[^\w.\-\s()]/g, '_')
       .slice(0, 250);
@@ -660,7 +667,7 @@ export async function reextractInvoice(req, res, next) {
       mimeType: existing.file_mime_type,
       originalFilename: existing.original_filename,
       fileSha256: existing.file_sha256,
-      actor: cleanActor(req.body?.actor),
+      actor: getAuthenticatedActor(req),
     });
 
     res.json({ invoice: fullInvoice });
@@ -867,7 +874,7 @@ export async function updateInvoice(req, res, next) {
   }
 
   const body = req.body || {};
-  const actor = cleanActor(body.actor);
+  const actor = getAuthenticatedActor(req);
   const pool = getPool();
   const conn = await pool.getConnection();
 
@@ -1212,7 +1219,7 @@ export async function revalidateInvoice(req, res, next) {
     await writeAuditLog(conn, {
       invoiceId,
       eventType: 'VALIDATION_COMPLETED',
-      actor: cleanActor(req.body?.actor),
+      actor: getAuthenticatedActor(req),
       summary: `Manual validation re-run finished: ${validation.validation_status.toUpperCase()}.`,
       details: { validation_status: validation.validation_status },
     });
@@ -1258,7 +1265,7 @@ export async function recheckDuplicates(req, res, next) {
     await writeAuditLog(conn, {
       invoiceId,
       eventType: dupResult.matches.length > 0 ? 'DUPLICATE_DETECTED' : 'DUPLICATE_CHECK_CLEAR',
-      actor: cleanActor(req.body?.actor),
+      actor: getAuthenticatedActor(req),
       summary:
         dupResult.matches.length > 0
           ? `Duplicate check found ${dupResult.matches.length} potential/exact match(es).`
@@ -1285,8 +1292,8 @@ export async function approveInvoice(req, res, next) {
     return res.status(400).json({ error: 'Invalid invoice ID', code: 'INVALID_ID' });
   }
 
-  const { warningsAcknowledged, duplicateReviewed, reviewNotes, actor } = req.body || {};
-  const reviewer = cleanActor(actor);
+  const { warningsAcknowledged, duplicateReviewed, reviewNotes } = req.body || {};
+  const reviewer = getAuthenticatedActor(req);
   const pool = getPool();
   const conn = await pool.getConnection();
 
@@ -1446,7 +1453,7 @@ export async function rejectInvoice(req, res, next) {
     });
   }
 
-  const reviewer = cleanActor(req.body?.actor);
+  const reviewer = getAuthenticatedActor(req);
   const pool = getPool();
   const conn = await pool.getConnection();
 
@@ -1500,7 +1507,7 @@ export async function markManualReview(req, res, next) {
     return res.status(400).json({ error: 'Invalid invoice ID', code: 'INVALID_ID' });
   }
   const note = typeof req.body?.note === 'string' ? req.body.note.trim() : '';
-  const reviewer = cleanActor(req.body?.actor);
+  const reviewer = getAuthenticatedActor(req);
   const pool = getPool();
   const conn = await pool.getConnection();
 
