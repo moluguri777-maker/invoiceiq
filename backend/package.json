@@ -1,0 +1,20 @@
+{
+  "name": "invoiceiq-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "multer": "^2.5.0",
+    "mysql2": "^3.27.0",
+    "pdf-parse": "^2.4.5"
+  }
+}

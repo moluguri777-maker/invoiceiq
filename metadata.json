@@ -1,0 +1,6 @@
+{
+  "name": "InvoiceIQ",
+  "description": "AI-powered invoice processing, deterministic financial validation, duplicate detection, and human verification platform for city councils.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
